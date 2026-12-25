@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D0D0F" />
+  <meta name="description" content="Photobooth web bernuansa cetak analog 35mm dengan 10 template, filter film, Moving Strip, LDR Surprise Mode, dan Flipbook Scrapbook 3D. Proses 100% lokal di perangkat." />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Day Booth" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Day Booth — Analog Digital Darkroom" />
+  <meta property="og:description" content="Potret singkat, nuansa cetak analog. Lengkap dengan strip 4R, Moving Strip, LDR Surprise Mode, dan Flipbook Scrapbook 3D." />
+  <title>Day Booth — Analog Digital Darkroom</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/v1-addons.css" />
+  <link rel="stylesheet" href="css/artefak.css" />
+
+</head>
+<body>
+  <div class="film-grain" aria-hidden="true"></div>
+  <div id="ring-light" class="ring-light" aria-hidden="true"></div>
+  <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+  <div id="db-toast" class="db-toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- In-App Browser Shield (TikTok / Instagram / FB / Line) -->
+  <div id="inapp-banner" class="inapp-banner hidden" role="alert">
+    <div class="inapp-text">
+      <span class="mono-tag">BROWSER TERDETEKSI</span>
+      <p>Untuk kamera & unduhan HD paling lancar, buka tautan ini di Safari atau Chrome.</p>
+    </div>
+    <div class="inapp-actions">
+      <button id="btn-copy-link" class="btn-ghost-sm" type="button">Salin Link</button>
+      <button id="btn-close-inapp" class="btn-icon-sm" type="button" aria-label="Tutup">×</button>
+    </div>
+  </div>
+
+  <!-- Studio Lobby -->
+  <section id="view-lobby" class="view view-lobby active">
+    <header class="lobby-header">
+      <div class="brand-mark">
+        <span class="brand-dot"></span>
+        <span class="brand-text">DAY BOOTH</span>
+      </div>
+      <div class="lobby-meta mono-tag">NO LOGIN · 100% LOKAL · 35MM</div>
+    </header>
+
+    <main class="lobby-main">
+      <div class="lobby-copy">
+        <p class="eyebrow mono-tag">ED. 01 — DIGITAL DARKROOM</p>
+        <h1 class="lobby-title">
+          Potret singkat,<br />
+          <em>nuansa cetak analog.</em>
+        </h1>
+        <p class="lobby-desc">
+          Ambil 1, 3, atau 4 frame langsung dari kamera atau galeri. Atur karakter film, template bingkai, tanda tangan, lalu cetak ke format strip, 4R, Story, atau kemas jadi Flipbook Scrapbook 3D.
+        </p>
+
+        <div class="lobby-cta">
+          <button id="btn-start-camera" class="btn-primary" type="button">
+            <span>Mulai Sesi</span>
+            <span class="cta-arrow">→</span>
+          </button>
+          <button id="btn-lobby-upload" class="btn-secondary" type="button">
+            Unggah dari Galeri
+          </button>
+          <button id="btn-open-ldr" class="btn-ldr" type="button">
+            <span class="amber-dot"></span>
+            <span>LDR Surprise</span>
+          </button>
+          <button id="btn-open-scrapbook" class="btn-scrapbook" type="button">
+            <span>✦</span>
+            <span>Scrapbook 3D</span>
+          </button>
+        </div>
+
+        <div class="lobby-utility-row">
+            <button id="btn-open-artefak" class="utility-pill artefak-pill" type="button">
+  <span class="artefak-dot"></span>
+  <span>Studio Artefak</span>
+</button>
+
+          <button id="btn-open-archive" class="utility-pill" type="button">
+            <span>Film Roll</span>
+            <span id="archive-count" class="archive-count">0</span>
+          </button>
+          <button id="btn-open-gift" class="utility-pill" type="button">
+            <span>Buka Kado</span>
+          </button>
+          <button id="btn-open-faq-lobby" class="utility-pill" type="button">
+            <span>FAQ</span>
+          </button>
+        </div>
+
+        <button id="btn-resume-session" class="btn-resume hidden" type="button">
+          <span class="amber-dot"></span>
+          <span id="resume-label">Lanjutkan sesi terakhir</span>
+        </button>
+
+        <div class="lobby-specs mono-tag">
+          <span>PORTRA 400</span>
+          <span>CINESTILL 800T</span>
+          <span>10 TEMPLATES</span>
+          <span>4R READY</span>
+        </div>
+      </div>
+
+      <div class="lobby-visual" aria-hidden="true">
+        <div class="demo-strip demo-strip-back"></div>
+        <div class="demo-strip demo-strip-front">
+          <div class="demo-slot"><div class="demo-shade s1"></div></div>
+          <div class="demo-slot"><div class="demo-shade s2"></div></div>
+          <div class="demo-slot"><div class="demo-shade s3"></div></div>
+          <div class="demo-foot">
+            <span>DAY BOOTH</span>
+            <span class="mono-tag">'26 12 22</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Footer Lengkap (Data diambil otomatis dari site-config.js) -->
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <div class="footer-top">
+          <div class="footer-brand">
+            <div class="brand-mark">
+              <span class="brand-dot"></span>
+              <span class="brand-text sm">DAY BOOTH</span>
+            </div>
+            <span class="mono-tag muted">ANALOG DIGITAL DARKROOM · V1.3</span>
+          </div>
+          <nav class="footer-nav" aria-label="Navigasi informasi">
+            <button class="footer-nav-link" data-legal="about" type="button">Tentang</button>
+            <button class="footer-nav-link" data-legal="faq" type="button">FAQ</button>
+            <button class="footer-nav-link" data-legal="privacy" type="button">Privasi</button>
+            <button class="footer-nav-link" data-legal="terms" type="button">Ketentuan</button>
+          </nav>
+        </div>
+
+        <div class="footer-divider" aria-hidden="true"></div>
+
+        <div class="footer-credits-stack">
+          <div class="footer-made-by">
+            <span>Made by</span>
+            <a id="footer-tiktok-link" class="tiktok-link" href="https://www.tiktok.com/" target="_blank" rel="noopener noreferrer">
+              <svg class="tiktok-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+              </svg>
+              <span id="footer-tiktok-handle">@daybooth</span>
+            </a>
+          </div>
+
+          <div class="footer-contact">
+            <span class="mono-tag muted">KONTAK</span>
+            <div id="footer-contact-links" class="footer-contact-links"></div>
+          </div>
+        </div>
+
+        <div class="footer-bottom">
+          <span id="footer-copy">© 2026 DAY BOOTH · FOTO SESI TETAP 100% LOKAL DI PERANGKAT</span>
+        </div>
+      </div>
+    </footer>
+  </section>
+
+  <!-- Studio Booth View -->
+  <section id="view-booth" class="view view-booth">
+    <div class="booth-stage">
+      <div class="viewfinder-wrap">
+        <div class="hud-top">
+          <button id="btn-back-lobby" class="hud-pill" type="button">← Lobby</button>
+          <div class="hud-center mono-tag">
+            <span id="hud-exp">EXP 00/04</span>
+            <span class="hud-sep">·</span>
+            <span id="hud-film">NAT</span>
+            <span id="hud-mic-badge" class="mic-badge hidden">CLAP</span>
+            <span id="hud-peace-badge" class="mic-badge hidden">✌️</span>
+          </div>
+          <button id="btn-goto-lab" class="hud-pill accent hidden" type="button">Lab →</button>
+        </div>
+
+        <div class="viewfinder-box" id="viewfinder-box">
+          <video id="camera-video" autoplay playsinline muted></video>
+          <div class="camera-fallback hidden" id="camera-fallback">
+            <p class="mono-tag">KAMERA TIDAK AKTIF</p>
+            <p class="fallback-sub">Izinkan akses kamera atau unggah foto langsung dari galeri.</p>
+            <div class="fallback-actions">
+              <button id="btn-retry-cam" class="btn-secondary-sm" type="button">Coba Kamera</button>
+              <button id="btn-fallback-upload" class="btn-primary-sm" type="button">Pilih Foto</button>
+            </div>
+          </div>
+
+          <div class="vf-brackets" aria-hidden="true">
+            <span class="br tl"></span>
+            <span class="br tr"></span>
+            <span class="br bl"></span>
+            <span class="br br-c"></span>
+          </div>
+          <div class="vf-crosshair" aria-hidden="true"></div>
+
+          <!-- Pose Guide Overlay (Grid / Solo / Duo) -->
+          <div id="pose-guide" class="pose-guide hidden" aria-hidden="true"></div>
+
+          <button id="m-btn-peace" class="peace-quick-pill" type="button" aria-label="Auto Peace Shutter">
+            <span>✌️</span>
+            <span id="m-peace-text">Auto</span>
+          </button>
+
+          <button id="m-btn-pose" class="pose-quick-pill" type="button" aria-label="Pose Guide">
+            <span id="m-pose-text">Guide</span>
+          </button>
+
+          <div id="peace-indicator" class="peace-indicator hidden" aria-hidden="true">
+            <svg class="peace-ring" viewBox="0 0 64 64">
+              <circle class="peace-ring-bg" cx="32" cy="32" r="28" />
+              <circle class="peace-ring-fg" id="peace-ring-fg" cx="32" cy="32" r="28" />
+            </svg>
+            <span class="peace-glyph">✌️</span>
+            <span id="peace-label" class="mono-tag peace-label">TAHAN</span>
+          </div>
+
+          <div id="countdown-overlay" class="countdown-overlay hidden">
+            <span id="countdown-num">3</span>
+          </div>
+
+          <div id="capture-status" class="capture-status mono-tag hidden"></div>
+        </div>
+
+        <!-- Mobile quick slot rail -->
+        <div class="mobile-slot-rail" id="mobile-slot-rail"></div>
+
+        <!-- Mobile bottom shutter bar -->
+        <div class="mobile-shutter-bar">
+          <button id="m-btn-flip" class="ctrl-round" type="button" title="Balik kamera">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          </button>
+          <button id="m-btn-upload" class="ctrl-round" type="button" title="Unggah foto">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+          </button>
+          <button id="m-btn-shutter" class="shutter-btn" type="button" aria-label="Ambil foto">
+            <span class="shutter-inner"></span>
+          </button>
+          <button id="m-btn-ring" class="ctrl-round" type="button" title="Ring Light">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="5"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </button>
+          <button id="m-btn-drawer" class="ctrl-round" type="button" title="Pengaturan">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/><circle cx="8" cy="6" r="2" fill="#0D0D0F"/><circle cx="16" cy="12" r="2" fill="#0D0D0F"/><circle cx="10" cy="18" r="2" fill="#0D0D0F"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Right Dock / Mobile Slide Sheet -->
+    <aside class="booth-dock" id="booth-dock">
+      <div class="dock-sheet-header">
+        <span class="mono-tag">STUDIO CONTROLS</span>
+        <button id="btn-close-dock" class="btn-icon-sm" type="button" aria-label="Tutup panel">×</button>
+      </div>
+
+      <div class="dock-section">
+        <span class="dock-label">LAYOUT FRAME</span>
+        <div class="seg-group" id="layout-selector">
+          <button class="seg-btn active" data-layout="4" type="button">4-Shot</button>
+          <button class="seg-btn" data-layout="3" type="button">3-Shot</button>
+          <button class="seg-btn" data-layout="1" type="button">1-Shot</button>
+        </div>
+      </div>
+
+      <div class="dock-section">
+        <span class="dock-label">PREVIEW FILM</span>
+        <div class="chip-grid" id="booth-film-chips"></div>
+      </div>
+
+      <div class="dock-section">
+        <span class="dock-label">POSE GUIDE</span>
+        <div class="seg-group" id="pose-selector">
+          <button class="seg-btn active" data-pose="off" type="button">Off</button>
+          <button class="seg-btn" data-pose="grid" type="button">Grid</button>
+          <button class="seg-btn" data-pose="solo" type="button">Solo</button>
+          <button class="seg-btn" data-pose="duo" type="button">Duo</button>
+        </div>
+      </div>
+
+      <div class="dock-section">
+        <span class="dock-label">SCREEN RING-LIGHT</span>
+        <div class="seg-group" id="ring-selector">
+          <button class="seg-btn active" data-ring="off" type="button">Off</button>
+          <button class="seg-btn" data-ring="cool" type="button">Cool</button>
+          <button class="seg-btn" data-ring="golden" type="button">Golden</button>
+          <button class="seg-btn" data-ring="rose" type="button">Rose</button>
+        </div>
+      </div>
+
+      <div class="dock-section">
+        <span class="dock-label">TIMER</span>
+        <div class="seg-group" id="timer-selector">
+          <button class="seg-btn" data-timer="0" type="button">0s</button>
+          <button class="seg-btn active" data-timer="3" type="button">3s</button>
+          <button class="seg-btn" data-timer="5" type="button">5s</button>
+          <button class="seg-btn" data-timer="10" type="button">10s</button>
+        </div>
+      </div>
+
+      <div class="dock-section toggles-row">
+        <label class="toggle-item">
+          <span>Mirror</span>
+          <input type="checkbox" id="toggle-mirror" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Suara Shutter</span>
+          <input type="checkbox" id="toggle-sound" checked />
+        </label>
+        <label class="toggle-item">
+          <span>Clap Trigger</span>
+          <input type="checkbox" id="toggle-clap" />
+        </label>
+        <label class="toggle-item">
+          <span>Peace Sign ✌️ <small class="mono-tag muted" id="peace-status-note"></small></span>
+          <input type="checkbox" id="toggle-peace" />
+        </label>
+      </div>
+
+      <div class="dock-section">
+        <div class="label-row">
+          <span class="dock-label">SLOT SESI</span>
+          <button id="btn-clear-slots" class="link-subtle" type="button">Reset</button>
+        </div>
+        <div class="dock-slots" id="dock-slots"></div>
+      </div>
+
+      <div class="dock-desktop-actions">
+        <div class="dock-sub-btns">
+          <button id="d-btn-flip" class="btn-secondary-sm" type="button">Flip Cam</button>
+          <button id="d-btn-upload" class="btn-secondary-sm" type="button">Unggah Foto</button>
+        </div>
+        <button id="d-btn-shutter" class="shutter-desktop" type="button">
+          <span class="shutter-dot"></span>
+          <span>Ambil Foto <small class="mono-tag">(Spasi)</small></span>
+        </button>
+        <button id="d-btn-lab" class="btn-primary-sm full hidden" type="button">Masuk Darkroom Lab →</button>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Darkroom Lab Editor -->
+  <section id="view-lab" class="view view-lab">
+    <header class="lab-header">
+      <button id="btn-lab-back" class="hud-pill" type="button">← Kamera</button>
+      <div class="lab-title-wrap">
+        <span class="brand-text sm">DAY BOOTH</span>
+        <span class="mono-tag muted">DARKROOM LAB</span>
+      </div>
+      <div class="lab-head-right">
+        <button id="btn-new-session" class="btn-ghost-sm" type="button">Sesi Baru</button>
+        <button id="btn-open-export" class="btn-primary-sm" type="button">Cetak</button>
+      </div>
+    </header>
+
+    <div class="lab-grid">
+      <div class="lab-preview-stage">
+        <div class="print-slot-bar" aria-hidden="true"></div>
+        <div class="strip-frame-wrap" id="strip-frame-wrap">
+          <canvas id="lab-canvas"></canvas>
+        </div>
+        <button id="btn-toggle-live" class="live-preview-pill hidden" type="button">
+          <span class="live-dot"></span>
+          <span id="live-preview-label">Putar Gerak</span>
+        </button>
+
+        <div class="lab-preview-actions">
+          <button id="btn-toggle-drag" class="drag-mode-pill" type="button">
+            <span>Geser Foto: Off</span>
+          </button>
+          <button id="btn-lab-to-scrapbook" class="btn-lab-scrapbook" type="button">
+            <span>✦</span>
+            <span>Jadikan Scrapbook</span>
+          </button>
+          <button id="btn-save-archive" class="utility-pill" type="button">
+            <span>Simpan Roll</span>
+          </button>
+        </div>
+
+        <div id="ldr-lab-banner" class="ldr-lab-banner hidden">
+          <span id="ldr-lab-text" class="mono-tag">HASIL LDR TERBUKA</span>
+          <button id="btn-ldr-return" class="btn-secondary-sm" type="button">Kirim Balik Hasil</button>
+        </div>
+
+        <p class="preview-hint mono-tag" id="lab-hint">Ketuk slot di tab Slot untuk zoom, geser, tukar, atau retake.</p>
+      </div>
+
+      <aside class="lab-inspector">
+        <nav class="lab-tabs" role="tablist">
+          <button class="lab-tab active" data-tab="film" type="button">Film</button>
+          <button class="lab-tab" data-tab="frame" type="button">Frame</button>
+          <button class="lab-tab" data-tab="slot" type="button">Slot</button>
+          <button class="lab-tab" data-tab="detail" type="button">Detail</button>
+        </nav>
+
+        <!-- Tab: Film -->
+        <div class="tab-panel active" id="tab-film">
+          <span class="dock-label">STOK FILM</span>
+          <div class="film-card-grid" id="lab-film-grid"></div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="slider-exposure">Exposure <button id="btn-reset-exposure" class="slider-reset-link" type="button">Reset</button></label>
+              <span class="mono-tag" id="val-exposure">0</span>
+            </div>
+            <input type="range" id="slider-exposure" min="-50" max="50" step="1" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="slider-contrast">Kontras <button id="btn-reset-contrast" class="slider-reset-link" type="button">Reset</button></label>
+              <span class="mono-tag" id="val-contrast">0</span>
+            </div>
+            <input type="range" id="slider-contrast" min="-50" max="50" step="1" value="0" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="slider-grain">Grain</label>
+              <span class="mono-tag" id="val-grain">22%</span>
+            </div>
+            <input type="range" id="slider-grain" min="0" max="60" value="22" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="slider-leak">Light Leak</label>
+              <span class="mono-tag" id="val-leak">12%</span>
+            </div>
+            <input type="range" id="slider-leak" min="0" max="100" value="12" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-row">
+              <label for="slider-vignette">Vignette</label>
+              <span class="mono-tag" id="val-vignette">28%</span>
+            </div>
+            <input type="range" id="slider-vignette" min="0" max="100" value="28" />
+          </div>
+        </div>
+
+        <!-- Tab: Frame -->
+        <div class="tab-panel" id="tab-frame">
+          <span class="dock-label">TEMPLATE BINGKAI (10 PRESET)</span>
+          <div class="template-grid" id="template-grid"></div>
+          <label class="toggle-item wide">
+            <span>Pakai Palet Warna Template</span>
+            <input type="checkbox" id="toggle-template-palette" checked />
+          </label>
+
+          <div class="dock-divider"></div>
+
+          <span class="dock-label">WARNA KERTAS CETAK</span>
+          <div class="tone-grid" id="paper-tone-grid"></div>
+
+          <div class="dock-divider"></div>
+
+          <span class="dock-label">LAYOUT CETAK</span>
+          <div class="seg-group" id="lab-layout-selector">
+            <button class="seg-btn" data-layout="4" type="button">4-Shot</button>
+            <button class="seg-btn" data-layout="3" type="button">3-Shot</button>
+            <button class="seg-btn" data-layout="1" type="button">1-Shot</button>
+          </div>
+
+          <div class="dock-divider"></div>
+
+          <span class="dock-label">FRAME PNG KUSTOM (TRANSPARAN)</span>
+          <p class="helper-copy">Pasang desain frame milikmu sendiri langsung dari perangkat.</p>
+          <div class="inline-actions">
+            <button id="btn-upload-frame" class="btn-secondary-sm" type="button">Pilih Frame PNG</button>
+            <button id="btn-remove-frame" class="btn-ghost-sm hidden" type="button">Hapus Frame</button>
+          </div>
+        </div>
+
+        <!-- Tab: Slot -->
+        <div class="tab-panel" id="tab-slot">
+          <div class="label-row">
+            <span class="dock-label">PILIH SLOT</span>
+            <span class="mono-tag muted" id="swap-status"></span>
+          </div>
+          <div class="lab-slot-thumbs" id="lab-slot-thumbs"></div>
+
+          <div id="slot-edit-controls" class="slot-edit-controls">
+            <div class="inline-actions wrap">
+              <button id="btn-slot-retake" class="btn-secondary-sm" type="button">Retake</button>
+              <button id="btn-slot-replace" class="btn-secondary-sm" type="button">Ganti File</button>
+              <button id="btn-slot-swap" class="btn-secondary-sm" type="button">Tukar Posisi</button>
+              <button id="btn-slot-delete" class="btn-ghost-sm danger" type="button">Hapus</button>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="slider-zoom">Zoom Slot</label>
+                <span class="mono-tag" id="val-zoom">1.00×</span>
+              </div>
+              <input type="range" id="slider-zoom" min="1" max="2.4" step="0.02" value="1" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="slider-pan-x">Geser Horizontal</label>
+                <span class="mono-tag" id="val-pan-x">0</span>
+              </div>
+              <input type="range" id="slider-pan-x" min="-1" max="1" step="0.02" value="0" />
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-row">
+                <label for="slider-pan-y">Geser Vertikal</label>
+                <span class="mono-tag" id="val-pan-y">0</span>
+              </div>
+              <input type="range" id="slider-pan-y" min="-1" max="1" step="0.02" value="0" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab: Detail -->
+        <div class="tab-panel" id="tab-detail">
+          <div class="field-group">
+            <label class="dock-label" for="input-caption">CATATAN FOOTER</label>
+            <input type="text" id="input-caption" class="text-input" maxlength="28" value="DAY BOOTH" placeholder="Contoh: NIGHT IN JAKARTA" />
+          </div>
+
+          <div class="field-group">
+            <span class="dock-label">CAP ANALOG</span>
+            <div class="stamp-grid" id="stamp-grid"></div>
+          </div>
+
+          <div class="field-group">
+            <label class="toggle-item wide">
+              <span>Stempel Tanggal Analog</span>
+              <input type="checkbox" id="toggle-datestamp" checked />
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="toggle-item wide">
+              <span>Tampilkan Tanda Tangan</span>
+              <input type="checkbox" id="toggle-signature" checked />
+            </label>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <span class="dock-label">TANDA TANGAN / DOODLE</span>
+              <div class="ink-row">
+                <button class="ink-dot active" data-ink="auto" title="Otomatis" type="button">A</button>
+                <button class="ink-dot" data-ink="#F2EFE9" style="background:#F2EFE9" title="Putih" type="button"></button>
+                <button class="ink-dot" data-ink="#17171A" style="background:#17171A" title="Hitam" type="button"></button>
+                <button class="ink-dot" data-ink="#E5A95C" style="background:#E5A95C" title="Amber" type="button"></button>
+                <button id="btn-clear-sig" class="link-subtle" type="button">Hapus</button>
+              </div>
+            </div>
+            <div class="sig-pad-wrap" id="sig-pad-wrap">
+              <canvas id="sig-canvas"></canvas>
+              <span class="sig-placeholder mono-tag" id="sig-placeholder">GORES DI SINI</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Export / Print Modal -->
+  <div id="export-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="export-title">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag muted">SIAP CETAK HD</span>
+          <h2 id="export-title">Pilih Format Output</h2>
+        </div>
+        <button id="btn-close-export" class="btn-icon-sm" type="button" aria-label="Tutup">×</button>
+      </div>
+
+      <div class="export-formats">
+        <button class="format-card" data-format="strip" type="button">
+          <span class="mono-tag">2×6" HD</span>
+          <strong>Photo Strip</strong>
+          <small>PNG resolusi tajam untuk arsip & cetak satuan.</small>
+        </button>
+        <button class="format-card" data-format="4r" type="button">
+          <span class="mono-tag">4×6" · 300 DPI</span>
+          <strong>Sheet 4R (2 Strip)</strong>
+          <small>Dua strip kembar berdampingan + garis potong siap cetak.</small>
+        </button>
+        <button class="format-card" data-format="story" type="button">
+          <span class="mono-tag">9:16 VERTICAL</span>
+          <strong>Story / TikTok</strong>
+          <small>1080×1920 dengan latar darkroom blur siap unggah.</small>
+        </button>
+        <button class="format-card" data-format="video" type="button">
+          <span class="mono-tag">VIDEO · 5 DETIK</span>
+          <strong>Moving Strip</strong>
+          <small>MP4/WebM siap Reels & TikTok dari Live Photo.</small>
+        </button>
+        <button class="format-card" data-format="gif" type="button">
+          <span class="mono-tag">GIF ANIMASI</span>
+          <strong>Looping GIF</strong>
+          <small>Ringan & berulang selamanya, langsung share WA.</small>
+        </button>
+      </div>
+
+      <div id="motion-options" class="motion-options hidden">
+        <div class="motion-opt-row">
+          <span class="dock-label">ORIENTASI</span>
+          <div class="seg-group compact" id="motion-orient-group">
+            <button class="seg-btn active" data-orient="strip" type="button">Strip</button>
+            <button class="seg-btn" data-orient="story" type="button">Story 9:16</button>
+          </div>
+        </div>
+        <div class="motion-opt-row">
+          <span class="dock-label">GAYA GERAK</span>
+          <div class="seg-group compact" id="motion-mode-group">
+            <button class="seg-btn active" data-mode="boomerang" type="button">Boomerang</button>
+            <button class="seg-btn" data-mode="loop" type="button">Loop</button>
+          </div>
+        </div>
+        <p id="motion-static-note" class="helper-copy hidden">
+          Slot foto statis otomatis diberi efek gerak film (Ken Burns).
+        </p>
+        <button id="btn-render-motion" class="btn-primary-sm full" type="button">Buat Video 5 Detik</button>
+      </div>
+
+      <div id="export-preview-box" class="export-preview-box hidden">
+        <img id="export-preview-img" alt="Hasil cetak Day Booth" />
+        <video id="export-preview-video" playsinline loop autoplay muted controls class="hidden"></video>
+        <p class="helper-copy center" id="export-helper">Jika unduhan terblokir di browser dalam aplikasi, tekan-tahan gambar di atas untuk menyimpan.</p>
+        <div class="export-final-actions">
+          <button id="btn-download-file" class="btn-primary-sm" type="button">Unduh PNG</button>
+          <button id="btn-share-file" class="btn-secondary-sm hidden" type="button">Bagikan</button>
+        </div>
+      </div>
+
+      <div id="export-loading" class="export-loading hidden">
+        <canvas id="motion-live-canvas" class="motion-live-canvas hidden"></canvas>
+        <div class="progress-track">
+          <div id="export-progress-bar" class="progress-fill"></div>
+        </div>
+        <span id="export-loading-text" class="mono-tag">Mencetak resolusi penuh...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- LDR Surprise Modal (Buat / Buka Paket) -->
+  <div id="ldr-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ldr-modal-title">
+    <div class="modal-backdrop" id="ldr-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag muted">TANPA SERVER · TURN-BASED</span>
+          <h2 id="ldr-modal-title">LDR Surprise Mode</h2>
+        </div>
+        <button id="btn-close-ldr" class="btn-icon-sm" type="button" aria-label="Tutup">×</button>
+      </div>
+
+      <div class="ldr-tabs" id="ldr-tabs">
+        <button class="ldr-tab active" data-ldr-tab="create" type="button">Buat Sesi</button>
+        <button class="ldr-tab" data-ldr-tab="join" type="button">Buka Kode / File</button>
+      </div>
+
+      <!-- Tab Buat Sesi (Orang 1) -->
+      <div id="ldr-panel-create" class="ldr-panel">
+        <p class="helper-copy">
+          Ambil 2 foto pertamamu, segel tanpa bisa diintip, lalu kirim ke pasangan atau teman untuk mengisi slot sisanya.
+        </p>
+        <div class="field-group">
+          <label class="dock-label" for="ldr-my-name">NAMA KAMU (OPSIONAL)</label>
+          <input type="text" id="ldr-my-name" class="text-input" maxlength="20" placeholder="CONTOH: ARYA" />
+        </div>
+        <div class="field-group">
+          <label class="dock-label" for="ldr-my-note">PETUNJUK POSE UNTUK PASANGAN</label>
+          <input type="text" id="ldr-my-note" class="text-input plain" maxlength="80" placeholder="Contoh: Pose paling kocak atau angkat tangan kiri" />
+        </div>
+        <div class="field-group">
+          <span class="dock-label">PEMBAGIAN SLOT</span>
+          <div class="seg-group" id="ldr-layout-group">
+            <button class="seg-btn active" data-ldr-layout="4" type="button">4-Shot (2 + 2)</button>
+            <button class="seg-btn" data-ldr-layout="3" type="button">3-Shot (2 + 1)</button>
+          </div>
+        </div>
+        <button id="btn-ldr-start-create" class="btn-primary-sm full" type="button">Mulai Foto Bagian 1 →</button>
+      </div>
+
+      <!-- Tab Buka Kode / File (Orang 2) -->
+      <div id="ldr-panel-join" class="ldr-panel hidden">
+        <div id="ldr-join-form" class="ldr-stack">
+          <p class="helper-copy">
+            Tempel tautan/kode rahasia dari pasanganmu, atau unggah file <strong>.daybooth.json</strong> (kualitas HD).
+          </p>
+          <div class="field-group">
+            <label class="dock-label" for="ldr-token-input">TAUTAN / KODE RAHASIA</label>
+            <textarea id="ldr-token-input" class="text-area" rows="3" placeholder="Tempel link #ldr=... atau kode DBLDR1..."></textarea>
+          </div>
+          <div class="inline-actions wrap">
+            <button id="btn-ldr-decode-token" class="btn-primary-sm" type="button">Buka Segel</button>
+            <button id="btn-ldr-upload-file" class="btn-secondary-sm" type="button">Pilih File HD</button>
+          </div>
+          <p id="ldr-join-error" class="helper-copy danger-text hidden"></p>
+        </div>
+
+        <!-- Kartu Undangan Terdeteksi (Masih Terkunci) -->
+        <div id="ldr-invite-card" class="ldr-invite-card hidden">
+          <div class="wax-seal" aria-hidden="true">🔒</div>
+          <span id="ldr-invite-meta" class="mono-tag amber-text">PAKET RAHASIA · 4-SHOT</span>
+          <h3 id="ldr-invite-title">Foto dari ANONIM sudah terkunci</h3>
+          <blockquote id="ldr-invite-note" class="ldr-clue hidden"></blockquote>
+          <div id="ldr-invite-slots" class="ldr-preview-slots"></div>
+          <div class="inline-actions wrap center-actions">
+            <button id="btn-ldr-accept" class="btn-primary-sm" type="button">Ambil Bagian 2 (Tanpa Mengintip)</button>
+            <button id="btn-ldr-reset-join" class="btn-ghost-sm" type="button">Ganti Kode</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LDR Seal & Share Modal -->
+  <div id="ldr-seal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="ldr-seal-title">
+    <div class="modal-backdrop" id="ldr-seal-backdrop"></div>
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="ldr-seal-eyebrow" class="mono-tag muted">BAGIAN 1 SIAP DISEGEL</span>
+          <h2 id="ldr-seal-title">Kirim Kejutan ke Pasangan</h2>
+        </div>
+        <button id="btn-close-seal" class="btn-icon-sm" type="button" aria-label="Tutup">×</button>
+      </div>
+
+      <div id="ldr-seal-pre" class="ldr-stack">
+        <div id="ldr-seal-thumbs" class="ldr-preview-slots"></div>
+        <div id="ldr-return-name-wrap" class="field-group hidden">
+          <label class="dock-label" for="ldr-return-name">NAMA KAMU (UNTUK KARTU BALASAN)</label>
+          <input type="text" id="ldr-return-name" class="text-input" maxlength="20" placeholder="CONTOH: SAKA" />
+        </div>
+        <p id="ldr-seal-desc" class="helper-copy">
+          Saat disegel, foto kamu akan tersembunyi di balik layar kunci sampai pasangan selesai mengisi slot sisanya.
+        </p>
+        <div class="inline-actions wrap">
+          <button id="btn-ldr-generate-pack" class="btn-primary-sm" type="button">Segel & Buat Paket</button>
+          <button id="btn-ldr-retake-part" class="btn-ghost-sm" type="button">Ulangi Foto</button>
+        </div>
+      </div>
+
+      <div id="ldr-seal-loading" class="export-loading hidden">
+        <span class="mono-tag">Menyegel foto di perangkat...</span>
+      </div>
+
+      <div id="ldr-seal-ready" class="ldr-stack hidden">
+        <div class="ldr-share-box">
+          <div class="label-row">
+            <span class="dock-label">OPSI 1 · FILE HD (.DAYBOOTH.JSON)</span>
+            <span class="mono-tag amber-text">DIREKOMENDASIKAN</span>
+          </div>
+          <p class="helper-copy">Kualitas cetak tajam & aman dikirim lewat WhatsApp, Telegram, atau AirDrop tanpa terpotong.</p>
+          <div class="inline-actions wrap">
+            <button id="btn-ldr-download-file" class="btn-primary-sm" type="button">Unduh File HD</button>
+            <button id="btn-ldr-share-file" class="btn-secondary-sm hidden" type="button">Bagikan File</button>
+          </div>
+        </div>
+
+        <div class="ldr-share-box">
+          <div class="label-row">
+            <span class="dock-label">OPSI 2 · LINK RAHASIA (#LDR)</span>
+            <span id="ldr-link-size" class="mono-tag muted">~0 KB</span>
+          </div>
+          <p id="ldr-link-warning" class="helper-copy">Salin lalu kirim ke WhatsApp/Telegram. Untuk DM Instagram/TikTok, gunakan File HD.</p>
+          <div class="inline-actions wrap">
+            <button id="btn-ldr-copy-link" class="btn-secondary-sm" type="button">Salin Link</button>
+            <button id="btn-ldr-wa" class="btn-secondary-sm" type="button">Kirim WA</button>
+            <button id="btn-ldr-copy-code" class="btn-ghost-sm" type="button">Salin Kode</button>
+          </div>
+        </div>
+
+        <p id="ldr-share-toast" class="mono-tag amber-text hidden"></p>
+        <button id="btn-ldr-finish-lobby" class="btn-ghost-sm" type="button">Selesai & Kembali ke Lobby</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LDR Cinematic Reveal Overlay -->
+  <div id="ldr-reveal-overlay" class="ldr-reveal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="ldr-reveal-card">
+      <div class="wax-seal large" aria-hidden="true">✦</div>
+      <span id="ldr-reveal-eyebrow" class="mono-tag amber-text">SESI LENGKAP</span>
+      <h2 id="ldr-reveal-title">Segel Siap Dibuka</h2>
+      <p id="ldr-reveal-desc" class="helper-copy center">
+        Semua slot sudah terisi. Ketuk tombol di bawah untuk mengembangkan seluruh foto secara bersamaan.
+      </p>
+      <button id="btn-ldr-do-reveal" class="btn-primary" type="button">Buka Segel Rahasia</button>
+    </div>
+  </div>
+
+  <!-- Film Roll Archive Modal -->
+  <div id="archive-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="archive-title">
+    <div class="modal-backdrop" id="archive-backdrop"></div>
+    <div class="modal-card archive-modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="mono-tag muted">ARSIP LOKAL PERANGKAT</span>
+          <h2 id="archive-title">Film Roll Archive</h2>
+        </div>
+        <div class="sb-head-actions">
+          <button id="btn-archive-clear" class="btn-ghost-sm danger" type="button">Kosongkan</button>
+          <button id="btn-close-archive" class="btn-icon-sm" type="button" aria-label="Tutup">×</button>
+        </div>
+      </div>
+      <div id="archive-empty" class="archive-empty hidden">
+        <span class="mono-tag amber-text">ROLL MASIH KOSONG</span>
+        <p class="helper-copy center">Strip yang kamu simpan atau cetak akan muncul di sini dan tersimpan aman di browser ini.</p>
+      </div>
+      <div id="archive-grid" class="archive-grid"></div>
+    </div>
+  </div>
+
+  <!-- Modal FAQ / Tentang / Privasi / Ketentuan -->
+  <div id="legal-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="legal-title">
+    <div class="modal-backdrop" id="legal-backdrop"></div>
+    <div class="modal-card legal-modal-card">
+      <div class="modal-head">
+        <div>
+          <span id="legal-eyebrow" class="mono-tag muted">INFORMASI</span>
+          <h2 id="legal-title">FAQ</h2>
+        </div>
+        <button id="btn-close-legal" class="btn-icon-sm" type="button" aria-label="Tutup">×</button>
+      </div>
+      <div id="legal-body" class="legal-body"></div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input type="file" id="file-multi-input" accept="image/*" multiple hidden />
+  <input type="file" id="file-single-input" accept="image/*" hidden />
+  <input type="file" id="file-frame-input" accept="image/png,image/webp" hidden />
+  <input type="file" id="file-ldr-input" accept=".daybooth,.json,application/json,text/plain" hidden />
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

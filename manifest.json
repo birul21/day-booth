@@ -1,0 +1,19 @@
+{
+  "name": "Day Booth — Analog Digital Darkroom",
+  "short_name": "Day Booth",
+  "description": "Photobooth digital bernuansa analog dengan filter 35mm, Moving Strip, LDR Surprise, dan Flipbook Scrapbook.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0D0D0F",
+  "theme_color": "#0D0D0F",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
