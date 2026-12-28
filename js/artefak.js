@@ -1,9 +1,14 @@
 /**
- * Day Booth — Studio Artefak Hub & Unified Controller (4 Active Modules)
+ * Day Booth — Studio Artefak Hub & Unified Controller
+ * Active (5):
  *  1. Struk Kenangan       (./artefak-receipt.js)
  *  2. Wallpaper Duo        (./artefak-wallpaper.js)
- *  3. Tiket & Kupon        (./artefak-coupon.js)  — Scratch-to-Reveal + WA Claim + #coupon=
- *  4. ID / Paspor Duo      (./artefak-idcard.js)  — Procedural Guilloche + ICAO MRZ
+ *  3. Tiket & Kupon        (./artefak-coupon.js)
+ *  4. ID / Paspor Duo      (./artefak-idcard.js)
+ *  5. Koran Pasangan       (./artefak-newspaper.js)  — #news= + Halftone + 2-Col Drop Cap
+ * Coming Soon (7, locked / disabled):
+ *  Toples Bintang, Peta Malam Jadian, Kaset & Vinyl Mixtape,
+ *  Amplop Open When, Stiker WA Pasangan, Word Search Rahasia, Lilin Tiup Kejutan
  */
 
 import {
@@ -45,9 +50,21 @@ import {
   renderIdCardStoryCanvas
 } from './artefak-idcard.js';
 
+import {
+  NEWSPAPER_THEMES,
+  NEWSPAPER_PRESETS,
+  NEWSPAPER_STAMPS,
+  createDefaultNewspaperData,
+  renderNewspaperCanvas,
+  renderNewspaperStoryCanvas,
+  encodeNewspaperToken,
+  decodeNewspaperToken
+} from './artefak-newspaper.js';
+
 const STORAGE_KEY_RECEIPT = 'daybooth_receipt_draft_v1';
 const STORAGE_KEY_COUPON = 'daybooth_coupon_draft_v1';
 const STORAGE_KEY_IDCARD = 'daybooth_idcard_draft_v1';
+const STORAGE_KEY_NEWSPAPER = 'daybooth_newspaper_draft_v1';
 
 const HTML_ESC = {
   '&': '&' + 'amp;',
@@ -67,6 +84,7 @@ const ARTEFAK_REGISTRY = [
     icon: '🧾',
     title: 'Struk Kenangan',
     badge: 'AKTIF',
+    live: true,
     desc: 'Struk thermal ala kasir lengkap dengan foto halftone, kalkulator hari jadian, stempel, dan barcode Code-39 asli.',
     cta: 'Buka Mesin Struk →'
   },
@@ -74,7 +92,8 @@ const ARTEFAK_REGISTRY = [
     id: 'wallpaper',
     icon: '📱',
     title: 'Wallpaper Duo',
-    badge: 'BARU',
+    badge: 'AKTIF',
+    live: true,
     desc: 'Belah 1 foto dengan kompensasi bezel atau pasangkan 2 foto kiri–kanan untuk lockscreen iPhone/Android yang nyambung.',
     cta: 'Buat Wallpaper →'
   },
@@ -82,7 +101,8 @@ const ARTEFAK_REGISTRY = [
     id: 'coupon',
     icon: '🎟️',
     title: 'Tiket & Kupon',
-    badge: 'BARU',
+    badge: 'AKTIF',
+    live: true,
     desc: 'Tiket bioskop berlubang lengkap dengan fitur Scratch-to-Reveal (gosok kartu), link rahasia, dan klaim via WhatsApp.',
     cta: 'Cetak Kupon →'
   },
@@ -90,9 +110,83 @@ const ARTEFAK_REGISTRY = [
     id: 'idcard',
     icon: '🪪',
     title: 'ID / Paspor Duo',
-    badge: 'BARU',
-    desc: 'Kartu identitas pasangan rasio CR80 dengan pola guilloché keamanan, stempel kota, dan kode MRZ ala paspor asli.',
+    badge: 'AKTIF',
+    live: true,
+    desc: 'Kartu identitas pasangan rasio CR80 dengan pola guilloche keamanan, stempel kota, dan kode MRZ ala paspor asli.',
     cta: 'Terbitkan Kartu →'
+  },
+  {
+    id: 'newspaper',
+    icon: '📰',
+    title: 'Koran Pasangan',
+    badge: 'BARU',
+    live: true,
+    desc: 'Halaman depan koran vintage lengkap foto halftone, headline breaking news, drop cap 2 kolom, cuaca hati, dan iklan baris.',
+    cta: 'Cetak Koran →'
+  },
+  // --- Coming Soon (terkunci & belum bisa dibuka) ---
+  {
+    id: 'jar',
+    icon: '✨',
+    title: 'Toples Bintang',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Toples kaca berisi puluhan catatan manis & candaan kecil. Pasangan bisa mengocok toples untuk membuka 1 pesan tiap hari.',
+    cta: 'Belum bisa dibuka'
+  },
+  {
+    id: 'starmap',
+    icon: '🌌',
+    title: 'Peta Malam Jadian',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Poster rasi bintang persis di malam tanggal jadian kalian lengkap dengan koordinat kota dan kutipan manis.',
+    cta: 'Belum bisa dibuka'
+  },
+  {
+    id: 'mixtape',
+    icon: '📼',
+    title: 'Kaset Mixtape',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Kaset C-90 & piringan vinyl berputar berisi playlist lagu berdua lengkap dengan efek crackle dan link lagu.',
+    cta: 'Belum bisa dibuka'
+  },
+  {
+    id: 'openwhen',
+    icon: '💌',
+    title: 'Amplop Open When',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Kumpulan amplop segel lilin untuk dibuka saat kangen, capek, atau habis salah paham—lengkap tombol peluk virtual.',
+    cta: 'Belum bisa dibuka'
+  },
+  {
+    id: 'wasticker',
+    icon: '😍',
+    title: 'Stiker WA Pasangan',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Ubah foto Day Booth jadi stiker PNG transparan 512×512 bergaris putih tebal dengan teks kocak siap kirim ke WA.',
+    cta: 'Belum bisa dibuka'
+  },
+  {
+    id: 'wordsearch',
+    icon: '🔎',
+    title: 'Word Search Rahasia',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Teka-teki cari kata dari istilah unik hubungan kalian—pesan tersembunyi terbuka saat semua kata berhasil ditemukan.',
+    cta: 'Belum bisa dibuka'
+  },
+  {
+    id: 'candle',
+    icon: '🎂',
+    title: 'Lilin Tiup Kejutan',
+    badge: 'COMING SOON',
+    live: false,
+    desc: 'Kue & lilin animasi untuk ultah atau anniv yang apinya benar-benar bisa ditiup lewat mikrofon HP.',
+    cta: 'Belum bisa dibuka'
   }
 ];
 
@@ -193,7 +287,6 @@ export function createArtefakController({
   isSoundEnabled = () => true,
   onToast = () => {}
 } = {}) {
-  // Cegah duplikasi overlay jika createArtefakController terpanggil dua kali
   const existing = document.getElementById('artefak-overlay');
   if (existing) existing.remove();
 
@@ -204,11 +297,15 @@ export function createArtefakController({
   const wpData = createDefaultWallpaperData();
   let couponData = loadJson(STORAGE_KEY_COUPON, createDefaultCouponData);
   const idData = loadJson(STORAGE_KEY_IDCARD, createDefaultIdCardData);
+  let newsData = loadJson(STORAGE_KEY_NEWSPAPER, createDefaultNewspaperData);
 
   let currentSub = 'hub';
   let receiptRenderActive = false;
   let receiptRenderQueued = false;
+  let newsRenderActive = false;
+  let newsRenderQueued = false;
   let saveTimer = null;
+  let newsSaveTimer = null;
   let boothCycleIdx = 0;
   let activeUploadTarget = null;
   let backdropPointerDown = false;
@@ -237,11 +334,14 @@ export function createArtefakController({
         <!-- 0. HUB -->
         <div id="af-view-hub" class="artefak-hub">
           <div class="artefak-hub-intro">
-            <span class="mono-tag" style="color:#E5A95C;">KOLEKSI CETAK PASANGAN · 4 ARTEFAK</span>
+            <span class="mono-tag" style="color:#E5A95C;">KOLEKSI CETAK PASANGAN · DAY BOOTH</span>
             <h3>Lebih dari sekadar photo strip.</h3>
-            <p>Cetak kenangan dalam berbagai format analog yang seru untuk dibagikan ke pasangan, IG Story, atau TikTok. Semuanya berjalan murni di browser tanpa server.</p>
+            <p>Cetak kenangan dalam berbagai format analog yang seru & lucu untuk pasangan, IG Story, atau TikTok. Semuanya gratis dan diproses langsung di browser tanpa server.</p>
           </div>
-          <div class="artefak-cards" id="af-hub-cards"></div>
+          <div class="af-hub-section-label first">Sudah Aktif · 5 Menu</div>
+          <div class="artefak-cards" id="af-hub-cards-live"></div>
+          <div class="af-hub-section-label soon">Coming Soon · Segera Hadir (7 Menu)</div>
+          <div class="artefak-cards" id="af-hub-cards-soon"></div>
         </div>
 
         <!-- 1. STRUK KENANGAN -->
@@ -425,7 +525,6 @@ export function createArtefakController({
                 <button class="af-pill" data-wpmode="duo" type="button">2 Foto Terpisah</button>
               </div>
             </div>
-
             <div class="af-field">
               <span class="af-label">Sumber Foto</span>
               <div class="af-btn-row">
@@ -435,17 +534,14 @@ export function createArtefakController({
               </div>
               <p class="af-mini-note">Untuk mode <strong>Belah 1 Foto</strong>, paling bagus memakai foto horizontal (landscape).</p>
             </div>
-
             <div class="af-field">
               <span class="af-label">Ukuran Layar HP</span>
               <div class="af-pill-grid" id="wp-ratio-pills"></div>
             </div>
-
             <div class="af-field">
               <span class="af-label">Nuansa Warna</span>
               <div class="af-pill-grid" id="wp-filter-pills"></div>
             </div>
-
             <div class="af-field">
               <div class="af-slider-row"><span>Zoom Foto</span><span class="mono-tag" id="wp-val-zoom">1.0×</span></div>
               <input id="wp-zoom" class="af-range" type="range" min="1" max="2.4" step="0.05" value="1" />
@@ -458,7 +554,6 @@ export function createArtefakController({
                 <input id="wp-bezel" class="af-range" type="range" min="0" max="260" step="5" value="90" />
               </div>
             </div>
-
             <div class="af-row-2">
               <div class="af-field">
                 <label class="af-label" for="wp-name-a">Label HP 1</label>
@@ -469,13 +564,11 @@ export function createArtefakController({
                 <input id="wp-name-b" class="af-input af-mono" maxlength="16" />
               </div>
             </div>
-
             <div class="af-field">
               <label class="af-label" for="wp-date">Tanggal Stamp</label>
               <input id="wp-date" class="af-input" type="date" />
             </div>
-
-            <label class="af-toggle"><span>Tampilkan Nama &amp; Tanggal Bawah</span><input id="wp-tog-footer" type="checkbox" checked /></label>
+            <label class="af-toggle"><span>Tampilkan Nama & Tanggal Bawah</span><input id="wp-tog-footer" type="checkbox" checked /></label>
             <label class="af-toggle"><span>Simulasi Jam Lockscreen (Preview Saja)</span><input id="wp-tog-clock" type="checkbox" checked /></label>
           </aside>
         </div>
@@ -500,17 +593,14 @@ export function createArtefakController({
               <span class="af-label">Pilih Cepat Kupon Populer</span>
               <div class="af-row-2" id="cpn-preset-grid"></div>
             </div>
-
             <div class="af-field">
               <label class="af-label" for="cpn-title">Judul Kupon</label>
               <input id="cpn-title" class="af-input af-mono" maxlength="60" />
             </div>
-
             <div class="af-field">
               <label class="af-label" for="cpn-desc">Syarat / Deskripsi Manis</label>
               <textarea id="cpn-desc" class="af-textarea" maxlength="180"></textarea>
             </div>
-
             <div class="af-row-3">
               <div class="af-field">
                 <label class="af-label" for="cpn-from">Dari</label>
@@ -525,15 +615,12 @@ export function createArtefakController({
                 <input id="cpn-valid" class="af-input af-mono" maxlength="12" />
               </div>
             </div>
-
             <div class="af-field">
               <span class="af-label">Warna Tiket</span>
               <div class="af-theme-grid" id="cpn-theme-grid"></div>
             </div>
-
             <label class="af-toggle"><span>Cap "TERKLAIM" di Tiket</span><input id="cpn-tog-claimed" type="checkbox" /></label>
             <label class="af-toggle"><span>Uji Mode Scratch-to-Reveal (Gosok)</span><input id="cpn-tog-scratch" type="checkbox" /></label>
-
             <div class="af-export-card">
               <span class="af-label">Kirim Kupon Gosok Rahasia</span>
               <p>Saat pasangan membuka link ini, kupon otomatis tertutup lapisan perak siap digosok!</p>
@@ -564,12 +651,10 @@ export function createArtefakController({
                 <button id="idc-from-booth" class="btn-ghost-sm" type="button">Ambil dari Booth</button>
               </div>
             </div>
-
             <div class="af-field">
               <label class="af-label" for="idc-header">Judul Instansi / Header</label>
               <input id="idc-header" class="af-input af-mono" maxlength="34" />
             </div>
-
             <div class="af-row-2">
               <div class="af-field">
                 <label class="af-label" for="idc-name-a">Nama 1</label>
@@ -580,7 +665,6 @@ export function createArtefakController({
                 <input id="idc-name-b" class="af-input af-mono" maxlength="16" />
               </div>
             </div>
-
             <div class="af-row-2">
               <div class="af-field">
                 <label class="af-label" for="idc-date">Tanggal Mulai</label>
@@ -591,29 +675,193 @@ export function createArtefakController({
                 <input id="idc-city" class="af-input af-mono" maxlength="18" />
               </div>
             </div>
-
             <div class="af-field">
               <label class="af-label" for="idc-status">Status Hubungan</label>
               <select id="idc-status" class="af-select"></select>
             </div>
-
             <div class="af-field">
               <label class="af-label" for="idc-docno">Nomor Dokumen (Otomatis ke MRZ)</label>
               <input id="idc-docno" class="af-input af-mono" maxlength="10" />
             </div>
-
             <div class="af-field">
               <span class="af-label">Tema Paspor / Kartu</span>
               <div class="af-theme-grid" id="idc-theme-grid"></div>
             </div>
-
             <p class="af-mini-note">2 baris kode MRZ di bagian bawah dihitung otomatis memakai checksum <strong>mod-10 (7-3-1)</strong> ala paspor internasional.</p>
+          </aside>
+        </div>
+
+        <!-- 5. KORAN PASANGAN (THE COUPLE TIMES) -->
+        <div id="af-view-newspaper" class="receipt-workspace hidden">
+          <div class="af-studio-stage">
+            <canvas id="nws-preview-canvas" class="news-stage-canvas"></canvas>
+            <div class="receipt-stage-actions">
+              <button id="nws-dl-png" class="btn-primary-sm" type="button">Unduh Koran HD</button>
+              <button id="nws-dl-story" class="btn-secondary-sm" type="button">Story 9:16</button>
+            </div>
+          </div>
+
+          <aside class="receipt-inspector">
+            <nav class="artefak-tabs" role="tablist">
+              <button class="artefak-tab active" data-nwstab="berita" type="button">Berita</button>
+              <button class="artefak-tab" data-nwstab="kolom" type="button">Kolom</button>
+              <button class="artefak-tab" data-nwstab="gaya" type="button">Gaya</button>
+              <button class="artefak-tab" data-nwstab="kirim" type="button">Kirim</button>
+            </nav>
+
+            <div class="artefak-tab-panel active" id="nwstab-berita">
+              <div class="af-field">
+                <span class="af-label">Muat Cepat Preset Berita</span>
+                <div class="af-preset-row" id="nws-preset-row"></div>
+              </div>
+              <div class="af-divider"></div>
+              <div class="af-field">
+                <label class="af-label" for="nws-masthead">Nama Koran (Masthead)</label>
+                <input id="nws-masthead" class="af-input af-mono" maxlength="26" />
+              </div>
+              <div class="af-row-3">
+                <div class="af-field">
+                  <label class="af-label" for="nws-issue-no">Edisi</label>
+                  <input id="nws-issue-no" class="af-input af-mono" maxlength="12" />
+                </div>
+                <div class="af-field">
+                  <label class="af-label" for="nws-price-tag">Harga Lucu</label>
+                  <input id="nws-price-tag" class="af-input af-mono" maxlength="14" />
+                </div>
+                <div class="af-field">
+                  <label class="af-label" for="nws-city">Kota</label>
+                  <input id="nws-city" class="af-input af-mono" maxlength="20" />
+                </div>
+              </div>
+              <div class="af-row-2">
+                <div class="af-field">
+                  <label class="af-label" for="nws-date">Tanggal Terbit</label>
+                  <input id="nws-date" class="af-input" type="date" />
+                </div>
+                <div class="af-field">
+                  <label class="af-label" for="nws-start-date">Tanggal Jadian</label>
+                  <input id="nws-start-date" class="af-input" type="date" />
+                </div>
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-kicker">Pita Breaking News</label>
+                <input id="nws-kicker" class="af-input af-mono" maxlength="56" />
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-headline">Judul Utama (Headline)</label>
+                <input id="nws-headline" class="af-input" maxlength="96" />
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-subheadline">Ringkasan Subjudul</label>
+                <textarea id="nws-subheadline" class="af-textarea" maxlength="180"></textarea>
+              </div>
+            </div>
+
+            <div class="artefak-tab-panel" id="nwstab-kolom">
+              <div class="af-field">
+                <label class="af-label" for="nws-byline">Nama Penulis / Byline</label>
+                <input id="nws-byline" class="af-input" maxlength="46" />
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-article">Isi Berita Utama (Pisahkan paragraf dgn Enter)</label>
+                <textarea id="nws-article" class="af-textarea" style="min-height:132px;" maxlength="750"></textarea>
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-caption">Caption Foto</label>
+                <input id="nws-caption" class="af-input" maxlength="120" />
+              </div>
+              <div class="af-divider"></div>
+              <div class="af-field">
+                <label class="af-label" for="nws-weather-title">Judul Kotak Cuaca Hati</label>
+                <input id="nws-weather-title" class="af-input af-mono" maxlength="26" />
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-weather-body">Isi Prakiraan (1 baris = 1 poin)</label>
+                <textarea id="nws-weather-body" class="af-textarea" maxlength="120"></textarea>
+              </div>
+              <div class="af-divider"></div>
+              <div class="af-field">
+                <label class="af-label" for="nws-ad-1">Iklan Baris 1</label>
+                <input id="nws-ad-1" class="af-input" maxlength="90" />
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-ad-2">Iklan Baris 2</label>
+                <input id="nws-ad-2" class="af-input" maxlength="90" />
+              </div>
+              <div class="af-field">
+                <label class="af-label" for="nws-ad-3">Iklan Baris 3</label>
+                <input id="nws-ad-3" class="af-input" maxlength="90" />
+              </div>
+            </div>
+
+            <div class="artefak-tab-panel" id="nwstab-gaya">
+              <div class="af-field">
+                <span class="af-label">Tema Kertas Koran</span>
+                <div class="af-theme-grid" id="nws-theme-grid"></div>
+              </div>
+              <div class="af-divider"></div>
+              <div class="af-field">
+                <span class="af-label">Foto Utama Koran</span>
+                <div class="af-photo-bar">
+                  <button id="nws-photo-upload" class="btn-secondary-sm" type="button">Unggah Foto</button>
+                  <button id="nws-photo-booth" class="btn-secondary-sm" type="button">Dari Day Booth</button>
+                  <button id="nws-photo-clear" class="btn-ghost-sm danger" type="button">Hapus</button>
+                </div>
+                <div class="af-pill-grid" id="nws-photo-mode-pills" style="margin-top:4px;">
+                  <button class="af-pill" data-nmode="halftone" type="button">Halftone Koran</button>
+                  <button class="af-pill" data-nmode="gray" type="button">Grayscale</button>
+                  <button class="af-pill" data-nmode="sepia" type="button">Sepia Jadul</button>
+                  <button class="af-pill" data-nmode="color" type="button">Warna Asli</button>
+                </div>
+                <div class="af-slider-row">
+                  <span>Kontras Cetak Foto</span>
+                  <span class="mono-tag" id="nws-val-contrast">+14</span>
+                </div>
+                <input id="nws-contrast" class="af-range" type="range" min="-20" max="60" step="1" value="14" />
+              </div>
+              <div class="af-divider"></div>
+              <div class="af-field">
+                <span class="af-label">Stempel Sudut Foto</span>
+                <div class="af-pill-grid" id="nws-stamp-pills"></div>
+              </div>
+              <label class="af-toggle"><span>Efek Lipatan Koran Tengah</span><input id="nws-tog-crease" type="checkbox" /></label>
+              <label class="af-toggle"><span>Drop Cap Huruf Awal Besar</span><input id="nws-tog-dropcap" type="checkbox" /></label>
+              <label class="af-toggle"><span>Badge "HARI KE-X" di Header</span><input id="nws-tog-days" type="checkbox" /></label>
+            </div>
+
+            <div class="artefak-tab-panel" id="nwstab-kirim">
+              <div class="af-export-card">
+                <span class="af-label">Kirim Edisi Koran (Tanpa Server)</span>
+                <p>Link otomatis membuka halaman depan koran saat pasangan membukanya. <em>(Foto hanya ikut pada unduhan PNG/JSON agar link tetap pendek.)</em></p>
+                <div class="af-btn-row">
+                  <button id="nws-btn-copy-link" class="btn-primary-sm" type="button">Salin Link Koran</button>
+                  <button id="nws-btn-share-wa" class="btn-secondary-sm" type="button">Kirim WhatsApp</button>
+                </div>
+              </div>
+              <div class="af-export-card">
+                <span class="af-label">Unduh Gambar Resolusi Tinggi</span>
+                <p>Cetak PNG tajam ukuran poster (1920 × 2720 px) atau Story 9:16.</p>
+                <div class="af-btn-row">
+                  <button id="nws-dl-png-2" class="btn-primary-sm" type="button">Unduh Koran HD</button>
+                  <button id="nws-dl-story-2" class="btn-secondary-sm" type="button">Unduh Story 9:16</button>
+                </div>
+              </div>
+              <div class="af-export-card">
+                <span class="af-label">Backup Preset JSON</span>
+                <p>Simpan seluruh berita & foto sebagai file <strong>.json</strong> untuk diedit ulang kapan saja.</p>
+                <div class="af-btn-row">
+                  <button id="nws-btn-export-json" class="btn-secondary-sm" type="button">Export JSON</button>
+                  <button id="nws-btn-import-json" class="btn-ghost-sm" type="button">Import JSON</button>
+                </div>
+              </div>
+            </div>
           </aside>
         </div>
       </div>
 
       <input id="af-photo-file" type="file" accept="image/*" hidden />
       <input id="af-json-file" type="file" accept=".json,application/json" hidden />
+      <input id="nws-json-file" type="file" accept=".json,application/json" hidden />
     </div>
   `;
   document.body.appendChild(overlay);
@@ -626,7 +874,7 @@ export function createArtefakController({
     $('af-eyebrow').textContent = eyebrow;
     $('af-title').textContent = title;
     $('af-btn-back').classList.toggle('hidden', sub === 'hub');
-    ['hub', 'receipt', 'wallpaper', 'coupon', 'idcard'].forEach((name) => {
+    ['hub', 'receipt', 'wallpaper', 'coupon', 'idcard', 'newspaper'].forEach((name) => {
       $(`af-view-${name}`).classList.toggle('hidden', name !== sub);
     });
     overlay.classList.remove('hidden');
@@ -641,7 +889,10 @@ export function createArtefakController({
   }
 
   function renderHubCards() {
-    $('af-hub-cards').innerHTML = ARTEFAK_REGISTRY.map(
+    const liveItems = ARTEFAK_REGISTRY.filter((m) => m.live);
+    const soonItems = ARTEFAK_REGISTRY.filter((m) => !m.live);
+
+    $('af-hub-cards-live').innerHTML = liveItems.map(
       (mod) => `
       <button class="artefak-card" data-mod="${esc(mod.id)}" type="button">
         <div class="artefak-card-top">
@@ -654,13 +905,27 @@ export function createArtefakController({
       </button>`
     ).join('');
 
-    $('af-hub-cards').querySelectorAll('.artefak-card[data-mod]').forEach((btn) => {
+    $('af-hub-cards-soon').innerHTML = soonItems.map(
+      (mod) => `
+      <button class="artefak-card is-soon" type="button" disabled aria-disabled="true">
+        <div class="artefak-card-top">
+          <span class="artefak-card-icon">${mod.icon}</span>
+          <span class="artefak-badge soon">${esc(mod.badge)}</span>
+        </div>
+        <strong>${esc(mod.title)}</strong>
+        <p>${esc(mod.desc)}</p>
+        <span class="artefak-card-foot">🔒 ${esc(mod.cta)}</span>
+      </button>`
+    ).join('');
+
+    $('af-hub-cards-live').querySelectorAll('.artefak-card[data-mod]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const m = btn.dataset.mod;
         if (m === 'receipt') openReceiptView({ eject: true });
         else if (m === 'wallpaper') openWallpaperView();
         else if (m === 'coupon') openCouponView();
         else if (m === 'idcard') openIdCardView();
+        else if (m === 'newspaper') openNewspaperView();
       });
     });
   }
@@ -934,10 +1199,121 @@ export function createArtefakController({
     renderIdCardPreview();
   }
 
+  /* ---------------- 5. KORAN PASANGAN ---------------- */
+  function scheduleNewsSave() {
+    if (newsSaveTimer) clearTimeout(newsSaveTimer);
+    newsSaveTimer = setTimeout(() => saveJson(STORAGE_KEY_NEWSPAPER, newsData, ['photoSrc']), 350);
+  }
+
+  async function flushNewsRender() {
+    if (newsRenderActive) {
+      newsRenderQueued = true;
+      return;
+    }
+    newsRenderActive = true;
+    try {
+      await renderNewspaperCanvas(newsData, { scale: 1, canvas: $('nws-preview-canvas') });
+    } finally {
+      newsRenderActive = false;
+      if (newsRenderQueued) {
+        newsRenderQueued = false;
+        requestAnimationFrame(flushNewsRender);
+      }
+    }
+  }
+
+  function scheduleNewsRender() {
+    scheduleNewsSave();
+    if (currentSub !== 'newspaper') return;
+    requestAnimationFrame(flushNewsRender);
+  }
+
+  function renderNewsStyleControls() {
+    $('nws-theme-grid').innerHTML = NEWSPAPER_THEMES.map(
+      (t) => `<button class="af-theme-btn ${t.id === newsData.theme ? 'active' : ''}" data-ntheme="${esc(t.id)}" type="button"><span class="af-swatch" style="background:${esc(t.swatch)}"></span><span>${esc(t.name)}</span></button>`
+    ).join('');
+    $('nws-theme-grid').querySelectorAll('.af-theme-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        newsData.theme = btn.dataset.ntheme;
+        renderNewsStyleControls();
+        scheduleNewsRender();
+      });
+    });
+
+    $('nws-stamp-pills').innerHTML = NEWSPAPER_STAMPS.map(
+      (s) => `<button class="af-pill ${s.id === newsData.stamp ? 'active' : ''}" data-nstamp="${esc(s.id)}" type="button">${esc(s.name)}</button>`
+    ).join('');
+    $('nws-stamp-pills').querySelectorAll('.af-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        newsData.stamp = btn.dataset.nstamp;
+        renderNewsStyleControls();
+        scheduleNewsRender();
+      });
+    });
+
+    $('nws-photo-mode-pills').querySelectorAll('.af-pill').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.nmode === (newsData.photoMode || 'halftone'));
+    });
+    $('nws-photo-clear').classList.toggle('hidden', !newsData.photoSrc);
+  }
+
+  function syncNewsInputs() {
+    $('nws-masthead').value = newsData.masthead || '';
+    $('nws-issue-no').value = newsData.issueNo || '';
+    $('nws-price-tag').value = newsData.priceTag || '';
+    $('nws-city').value = newsData.city || '';
+    $('nws-date').value = newsData.publishDate || '';
+    $('nws-start-date').value = newsData.startDate || '';
+    $('nws-kicker').value = newsData.kicker || '';
+    $('nws-headline').value = newsData.headline || '';
+    $('nws-subheadline').value = newsData.subheadline || '';
+    $('nws-byline').value = newsData.byline || '';
+    $('nws-article').value = newsData.article || '';
+    $('nws-caption').value = newsData.caption || '';
+    $('nws-weather-title').value = newsData.weatherTitle || '';
+    $('nws-weather-body').value = newsData.weatherBody || '';
+    $('nws-ad-1').value = newsData.ad1 || '';
+    $('nws-ad-2').value = newsData.ad2 || '';
+    $('nws-ad-3').value = newsData.ad3 || '';
+    $('nws-tog-crease').checked = newsData.showCrease !== false;
+    $('nws-tog-dropcap').checked = newsData.showDropCap !== false;
+    $('nws-tog-days').checked = newsData.showDaysBadge !== false;
+    const cVal = newsData.photoContrast ?? 14;
+    $('nws-contrast').value = cVal;
+    $('nws-val-contrast').textContent = cVal >= 0 ? `+${cVal}` : `${cVal}`;
+    renderNewsStyleControls();
+  }
+
+  async function openNewspaperView() {
+    showView('newspaper', 'ARTEFAK 05 · EDISI KORAN VINTAGE', 'Koran Pasangan');
+    if (!newsData.photoSrc) {
+      const photos = getBoothPhotos();
+      if (photos.length >= 1) newsData.photoSrc = photos[0];
+    }
+    syncNewsInputs();
+    await flushNewsRender();
+  }
+
+  function buildNewsShareUrl() {
+    return `${window.location.href.split('#')[0]}#news=${encodeNewspaperToken(newsData)}`;
+  }
+
+  async function downloadNewsPng(isStory = false) {
+    try {
+      const c = isStory
+        ? await renderNewspaperStoryCanvas(newsData)
+        : await renderNewspaperCanvas(newsData, { scale: 2 });
+      const slug = String(newsData.issueNo || 'edisi').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      await downloadCanvasPng(c, isStory ? `koran-story-${slug}.png` : `koran-hd-${slug}.png`);
+      onToast(isStory ? 'Koran Story 9:16 diunduh.' : 'Koran HD (PNG) diunduh.');
+    } catch {
+      onToast('Gagal mengunduh koran.');
+    }
+  }
+
   /* ---------------- Populate Static Buttons ---------------- */
   renderHubCards();
 
-  // Receipt presets
   $('af-preset-row').innerHTML = RECEIPT_PRESETS.map(
     (p) => `<button class="af-preset-btn" data-preset="${esc(p.id)}" type="button">${esc(p.name)}</button>`
   ).join('');
@@ -957,7 +1333,33 @@ export function createArtefakController({
     });
   });
 
-  // Wallpaper pills
+  $('nws-preset-row').innerHTML = NEWSPAPER_PRESETS.map(
+    (p) => `<button class="af-preset-btn" data-npreset="${esc(p.id)}" type="button">${esc(p.name)}</button>`
+  ).join('');
+  $('nws-preset-row').querySelectorAll('.af-preset-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const p = NEWSPAPER_PRESETS.find((x) => x.id === btn.dataset.npreset);
+      if (!p) return;
+      Object.assign(newsData, {
+        masthead: p.masthead,
+        kicker: p.kicker,
+        headline: p.headline,
+        subheadline: p.subheadline,
+        byline: p.byline,
+        article: p.article,
+        caption: p.caption,
+        weatherTitle: p.weatherTitle,
+        weatherBody: p.weatherBody,
+        ad1: p.ad1,
+        ad2: p.ad2,
+        ad3: p.ad3
+      });
+      syncNewsInputs();
+      scheduleNewsRender();
+      onToast(`Edisi "${p.name}" dimuat.`);
+    });
+  });
+
   $('wp-ratio-pills').innerHTML = WALLPAPER_RATIOS.map(
     (r) => `<button class="af-pill ${r.id === wpData.ratio ? 'active' : ''}" data-ratio="${esc(r.id)}" type="button">${esc(r.name)}</button>`
   ).join('');
@@ -965,7 +1367,6 @@ export function createArtefakController({
     (f) => `<button class="af-pill ${f.id === wpData.filter ? 'active' : ''}" data-flt="${esc(f.id)}" type="button">${esc(f.name)}</button>`
   ).join('');
 
-  // Coupon presets & themes
   $('cpn-preset-grid').innerHTML = COUPON_PRESETS.map(
     (p) => `<button class="af-preset-btn" data-cpreset="${esc(p.id)}" type="button">${esc(p.label)}</button>`
   ).join('');
@@ -973,13 +1374,12 @@ export function createArtefakController({
     (t) => `<button class="af-theme-btn ${t.id === couponData.theme ? 'active' : ''}" data-ctheme="${esc(t.id)}" type="button"><span class="af-swatch" style="background:${esc(t.swatch)}"></span><span>${esc(t.name)}</span></button>`
   ).join('');
 
-  // ID Card statuses & themes
   $('idc-status').innerHTML = IDCARD_STATUSES.map((s) => `<option value="${esc(s)}">${esc(s)}</option>`).join('');
   $('idc-theme-grid').innerHTML = IDCARD_THEMES.map(
     (t) => `<button class="af-theme-btn ${t.id === idData.theme ? 'active' : ''}" data-itheme="${esc(t.id)}" type="button"><span class="af-swatch" style="background:${esc(t.swatch)}"></span><span>${esc(t.name)}</span></button>`
   ).join('');
 
-  /* ---------------- Global Overlay Events (Drag-Safe Close) ---------------- */
+  /* ---------------- Global Overlay Events ---------------- */
   $('af-btn-close').addEventListener('click', closeOverlay);
   $('af-btn-back').addEventListener('click', openHub);
 
@@ -999,7 +1399,7 @@ export function createArtefakController({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const maxDim = activeUploadTarget === 'receipt' ? 720 : 1440;
+      const maxDim = activeUploadTarget === 'receipt' ? 720 : (activeUploadTarget === 'newspaper' ? 1024 : 1440);
       const dataUrl = await downscaleFileToDataUrl(file, maxDim);
       if (activeUploadTarget === 'receipt') {
         receiptData.photoSrc = dataUrl;
@@ -1019,6 +1419,11 @@ export function createArtefakController({
       } else if (activeUploadTarget === 'idc-b') {
         idData.photoB = dataUrl;
         renderIdCardPreview();
+      } else if (activeUploadTarget === 'newspaper') {
+        newsData.photoSrc = dataUrl;
+        renderNewsStyleControls();
+        scheduleNewsRender();
+        onToast('Foto utama koran diperbarui.');
       }
     } catch {
       onToast('Gagal membaca file foto.');
@@ -1026,11 +1431,12 @@ export function createArtefakController({
     e.target.value = '';
   });
 
-  /* ---------------- Bind Receipt Events ---------------- */
-  overlay.querySelectorAll('.artefak-tab').forEach((t) => {
+  /* ---------------- Bind Receipt Events (Scoped Tabs) ---------------- */
+  const receiptView = $('af-view-receipt');
+  receiptView.querySelectorAll('.artefak-tab').forEach((t) => {
     t.addEventListener('click', () => {
-      overlay.querySelectorAll('.artefak-tab').forEach((x) => x.classList.toggle('active', x === t));
-      overlay.querySelectorAll('.artefak-tab-panel').forEach((p) => p.classList.toggle('active', p.id === `aftab-${t.dataset.aftab}`));
+      receiptView.querySelectorAll('.artefak-tab').forEach((x) => x.classList.toggle('active', x === t));
+      receiptView.querySelectorAll('.artefak-tab-panel').forEach((p) => p.classList.toggle('active', p.id === `aftab-${t.dataset.aftab}`));
     });
   });
 
@@ -1343,6 +1749,113 @@ export function createArtefakController({
     onToast('Story 9:16 paspor diunduh.');
   });
 
+  /* ---------------- Bind Newspaper Events (Scoped Tabs) ---------------- */
+  const newsView = $('af-view-newspaper');
+  newsView.querySelectorAll('.artefak-tab').forEach((t) => {
+    t.addEventListener('click', () => {
+      newsView.querySelectorAll('.artefak-tab').forEach((x) => x.classList.toggle('active', x === t));
+      newsView.querySelectorAll('.artefak-tab-panel').forEach((p) => p.classList.toggle('active', p.id === `nwstab-${t.dataset.nwstab}`));
+    });
+  });
+
+  [
+    ['nws-masthead', 'masthead'],
+    ['nws-issue-no', 'issueNo'],
+    ['nws-price-tag', 'priceTag'],
+    ['nws-city', 'city'],
+    ['nws-date', 'publishDate'],
+    ['nws-start-date', 'startDate'],
+    ['nws-kicker', 'kicker'],
+    ['nws-headline', 'headline'],
+    ['nws-subheadline', 'subheadline'],
+    ['nws-byline', 'byline'],
+    ['nws-article', 'article'],
+    ['nws-caption', 'caption'],
+    ['nws-weather-title', 'weatherTitle'],
+    ['nws-weather-body', 'weatherBody'],
+    ['nws-ad-1', 'ad1'],
+    ['nws-ad-2', 'ad2'],
+    ['nws-ad-3', 'ad3']
+  ].forEach(([id, key]) => {
+    $(id).addEventListener('input', () => {
+      newsData[key] = $(id).value;
+      scheduleNewsRender();
+    });
+  });
+
+  $('nws-tog-crease').addEventListener('change', () => { newsData.showCrease = $('nws-tog-crease').checked; scheduleNewsRender(); });
+  $('nws-tog-dropcap').addEventListener('change', () => { newsData.showDropCap = $('nws-tog-dropcap').checked; scheduleNewsRender(); });
+  $('nws-tog-days').addEventListener('change', () => { newsData.showDaysBadge = $('nws-tog-days').checked; scheduleNewsRender(); });
+
+  $('nws-photo-mode-pills').querySelectorAll('.af-pill').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      newsData.photoMode = btn.dataset.nmode;
+      renderNewsStyleControls();
+      scheduleNewsRender();
+    });
+  });
+  $('nws-contrast').addEventListener('input', () => {
+    const v = Number($('nws-contrast').value);
+    newsData.photoContrast = v;
+    $('nws-val-contrast').textContent = v >= 0 ? `+${v}` : `${v}`;
+    scheduleNewsRender();
+  });
+
+  $('nws-photo-upload').addEventListener('click', () => { activeUploadTarget = 'newspaper'; $('af-photo-file').click(); });
+  $('nws-photo-booth').addEventListener('click', () => {
+    const photos = getBoothPhotos();
+    if (!photos.length) return onToast('Belum ada foto di sesi Day Booth.');
+    newsData.photoSrc = photos[boothCycleIdx % photos.length];
+    boothCycleIdx++;
+    renderNewsStyleControls();
+    scheduleNewsRender();
+    onToast('Foto Day Booth dipasang di koran.');
+  });
+  $('nws-photo-clear').addEventListener('click', () => { newsData.photoSrc = null; renderNewsStyleControls(); scheduleNewsRender(); });
+
+  $('nws-dl-png').addEventListener('click', () => downloadNewsPng(false));
+  $('nws-dl-png-2').addEventListener('click', () => downloadNewsPng(false));
+  $('nws-dl-story').addEventListener('click', () => downloadNewsPng(true));
+  $('nws-dl-story-2').addEventListener('click', () => downloadNewsPng(true));
+
+  $('nws-btn-copy-link').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(buildNewsShareUrl()); onToast('Link Koran Pasangan disalin!'); }
+    catch { onToast('Gagal menyalin link.'); }
+  });
+  $('nws-btn-share-wa').addEventListener('click', () => {
+    const msg = `BREAKING NEWS! Aku baru terbitkan Koran Edisi Spesial buat kita di Day Booth. Baca halaman depannya di sini: ${buildNewsShareUrl()}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
+  });
+
+  $('nws-btn-export-json').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify({ app: 'day-booth', module: 'newspaper-v1', data: newsData }, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `daybooth-koran-${newsData.issueNo || 'edisi'}.json`.toLowerCase().replace(/\s+/g, '-');
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    onToast('Preset koran JSON diekspor.');
+  });
+  $('nws-btn-import-json').addEventListener('click', () => $('nws-json-file').click());
+  $('nws-json-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const next = JSON.parse(await file.text())?.data;
+      if (!next || typeof next.headline !== 'string') throw new Error('invalid');
+      newsData = { ...createDefaultNewspaperData(), ...next };
+      syncNewsInputs();
+      scheduleNewsRender();
+      onToast('Preset koran berhasil diimpor.');
+    } catch {
+      onToast('File JSON koran tidak valid.');
+    }
+    e.target.value = '';
+  });
+
   /* ---------------- Failsafe Capture-Phase Click Delegation ---------------- */
   if (window.__dayboothArtefakClickHandler) {
     document.removeEventListener('click', window.__dayboothArtefakClickHandler, true);
@@ -1362,6 +1875,7 @@ export function createArtefakController({
     openWallpaper: openWallpaperView,
     openCoupon: (opts) => openCouponView(opts),
     openIdCard: openIdCardView,
+    openNewspaper: openNewspaperView,
     openFromUrlHash() {
       const hash = window.location.hash || '';
       if (hash.includes('receipt=')) {
@@ -1387,6 +1901,19 @@ export function createArtefakController({
           return true;
         } catch {
           onToast('Link Kupon tidak valid atau terpotong.');
+          return false;
+        }
+      }
+      if (hash.includes('news=')) {
+        try {
+          const decoded = decodeNewspaperToken(hash);
+          if (!decoded) return false;
+          newsData = decoded;
+          openNewspaperView();
+          onToast('Koran Edisi Spesial diterima!');
+          return true;
+        } catch {
+          onToast('Link Koran Pasangan tidak valid atau terpotong.');
           return false;
         }
       }

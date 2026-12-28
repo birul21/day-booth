@@ -848,3 +848,76 @@
     max-width: 340px;
   }
 }
+
+/* =====================================================================
+   HUB SECTION SPLIT (ACTIVE + COMING SOON) & KORAN PASANGAN WORKSPACE
+   ===================================================================== */
+
+.af-hub-section-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 26px 0 12px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #E5A95C;
+}
+
+.af-hub-section-label.first {
+  margin-top: 6px;
+}
+
+.af-hub-section-label.soon {
+  color: #8E8B84;
+}
+
+.af-hub-section-label::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #25252E;
+}
+
+.artefak-card.is-soon {
+  border-style: dashed !important;
+  border-color: #2E2E39 !important;
+  background: #111115 !important;
+  opacity: 0.64 !important;
+  cursor: not-allowed !important;
+  pointer-events: none;
+}
+
+.artefak-card.is-soon:hover {
+  transform: none !important;
+  border-color: #2E2E39 !important;
+}
+
+.artefak-badge.soon {
+  border-color: #3B3B47;
+  background: rgba(255, 255, 255, 0.04);
+  color: #9A968E;
+}
+
+.artefak-card.is-soon .artefak-card-foot {
+  color: #7D7971;
+}
+
+/* Koran Pasangan preview canvas sizing */
+.news-stage-canvas {
+  display: block;
+  width: 100%;
+  max-width: 400px;
+  height: auto;
+  border-radius: 3px;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.68));
+}
+
+@media (max-width: 900px) {
+  .news-stage-canvas {
+    max-width: none;
+    max-height: 36dvh;
+    width: auto;
+  }
+}
