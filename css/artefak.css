@@ -699,3 +699,152 @@
     grid-template-columns: 48px minmax(0, 1fr) 92px;
   }
 }
+
+/* =====================================================================
+   HOTFIX KLIK + Z-INDEX + STYLE 3 MENU BARU (Wallpaper, Kupon, ID Card)
+   ===================================================================== */
+
+.artefak-overlay {
+  z-index: 1200 !important;
+}
+
+.utility-pill.artefak-pill {
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.utility-pill.artefak-pill > * {
+  pointer-events: none;
+}
+
+.artefak-card {
+  touch-action: manipulation;
+}
+
+/* Shared workspace layout for Wallpaper / Kupon / ID Card */
+.af-studio-ws {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 1.15fr) minmax(320px, 0.85fr);
+}
+
+.af-studio-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-width: 0;
+  min-height: 0;
+  padding: 22px 18px 16px;
+  overflow-y: auto;
+  background:
+    radial-gradient(circle at 50% 25%, rgba(229, 169, 92, 0.08), transparent 56%),
+    #0B0B0E;
+  border-right: 1px solid #22222A;
+}
+
+.af-stage-canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+  filter: drop-shadow(0 18px 34px rgba(0, 0, 0, 0.62));
+}
+
+.af-studio-inspector {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 18px 18px 28px;
+  background: #101015;
+}
+
+/* Coupon scratch-to-reveal overlay wrapper */
+.cpn-stage-wrap {
+  position: relative;
+  width: min(560px, 98%);
+  display: inline-block;
+  line-height: 0;
+}
+
+.cpn-stage-wrap canvas#cpn-preview-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 18px 32px rgba(0, 0, 0, 0.6));
+}
+
+.cpn-scratch-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  transition: opacity 0.45s ease;
+  z-index: 5;
+}
+
+.cpn-scratch-canvas:active {
+  cursor: grabbing;
+}
+
+.cpn-scratch-canvas.revealed {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cpn-scratch-hint {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: #E5A95C;
+  text-align: center;
+}
+
+.af-mini-note {
+  margin: 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #8E8B84;
+}
+
+.af-row-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+@media (max-width: 900px) {
+  .af-studio-ws {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(240px, 43dvh) 1fr;
+  }
+
+  .af-studio-stage {
+    border-right: none;
+    border-bottom: 1px solid #24242D;
+    padding: 14px 12px 10px;
+    justify-content: flex-start;
+  }
+
+  .af-stage-canvas {
+    max-height: 30dvh;
+    width: auto;
+  }
+
+  .cpn-stage-wrap {
+    max-width: 340px;
+  }
+}

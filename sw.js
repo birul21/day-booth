@@ -17,7 +17,10 @@ const CORE_ASSETS = [
   './js/app.js',
   './css/artefak.css',
   './js/artefak-receipt.js',
-  './js/artefak.js'
+  './js/artefak.js',
+    './js/artefak-wallpaper.js',
+    './js/artefak-coupon.js',
+    './js/artefak-idcard.js'
 ];
 
 self.addEventListener('install', (event) => {
